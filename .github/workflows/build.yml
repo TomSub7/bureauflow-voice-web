@@ -42,8 +42,10 @@ jobs:
       
     - name: Build specific client
       if: github.event.inputs.client != ''
+      env:
+        CLIENT: ${{ github.event.inputs.client }}
       run: |
-        cd ${{ github.event.inputs.client }}
+        cd "$CLIENT"
         npm run build
         
     - name: Build all clients

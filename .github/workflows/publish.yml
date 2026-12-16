@@ -48,36 +48,45 @@ jobs:
 
       - name: Bump version for selected client
         id: bump_version
+        env:
+          CLIENT: ${{ github.event.inputs.client }}
+          VERSION_TYPE: ${{ github.event.inputs.version_type }}
         run: |
-          cd ${{ github.event.inputs.client }}
-          if [ "${{ github.event.inputs.version_type }}" = "rc" ]; then
+          cd "$CLIENT"
+          if [ "$VERSION_TYPE" = "rc" ]; then
             npm version prerelease --preid=rc
           else
-            npm version ${{ github.event.inputs.version_type }}
+            npm version "$VERSION_TYPE"
           fi
       
       - name: Get version for selected client
         id: package_version
+        env:
+          CLIENT: ${{ github.event.inputs.client }}
         run: |
-          cd ${{ github.event.inputs.client }}
-          echo "current-version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
-          echo "package-name=$(node -p "require('./package.json').name")" >> $GITHUB_OUTPUT
+          cd "$CLIENT"
+          echo "current-version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "package-name=$(node -p "require('./package.json').name")" >> "$GITHUB_OUTPUT"
 
       - name: Build selected client
+        env:
+          CLIENT: ${{ github.event.inputs.client }}
         run: |
-          cd ${{ github.event.inputs.client }}
+          cd "$CLIENT"
           npm run build
 
       - name: Publish selected client to NPM
+        env:
+          CLIENT: ${{ github.event.inputs.client }}
+          VERSION_TYPE: ${{ github.event.inputs.version_type }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          cd ${{ github.event.inputs.client }}
-          if [ "${{ github.event.inputs.version_type }}" = "rc" ]; then
+          cd "$CLIENT"
+          if [ "$VERSION_TYPE" = "rc" ]; then
             npm publish --tag dev
           else
             npm publish --tag latest
           fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Push changes
         run: |
